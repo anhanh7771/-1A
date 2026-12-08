@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Korean Vocabulary - Học từ vựng tiếng Hàn</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f3f6fc;color:#243047
+}
+header{
+ background:linear-gradient(120deg,#2563eb,#6366f1);
+ color:white;padding:30px 20px;text-align:center
+}
+header h1{margin:0 0 10px;font-size:28px}
+header p{margin:0;opacity:.9}
+.container{max-width:1100px;margin:25px auto;padding:0 16px}
+.stats{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:15px;margin-bottom:22px
+}
+.stat,.panel,.word-card{
+ background:white;border-radius:14px;padding:18px;
+ box-shadow:0 3px 15px #1725540d
+}
+.stat{text-align:center}
+.stat strong{display:block;font-size:25px;color:#2563eb}
+.toolbar{
+ display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px
+}
+input,select,button{
+ padding:12px;border:1px solid #dbe2ef;
+ border-radius:9px;font-size:14px
+}
+input{flex:1;min-width:180px}
+button{cursor:pointer;background:#2563eb;color:white;border:0}
+button:hover{opacity:.85}
+button.secondary{background:#e8efff;color:#2563eb}
+.categories{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.categories button.active{background:#1e40af;color:white}
+#words{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+ gap:15px
+}
+.word-card{position:relative}
+.korean{font-size:27px;font-weight:bold;color:#2563eb}
+.meaning{font-size:17px;margin:10px 0}
+.pronunciation{color:#64748b;font-size:13px}
+.example{background:#f1f5ff;padding:10px;border-radius:8px;font-size:14px;margin-top:12px}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions button{padding:8px 12px}
+.favorite{background:#fff0f0;color:#e11d48}
+.hidden{display:none}
+.section-title{margin:25px 0 15px}
+#quiz{background:white;padding:22px;border-radius:14px;margin-top:25px}
+#quizQuestion{font-size:22px;font-weight:bold;margin:15px 0}
+#quizAnswers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#quizAnswers button{background:#eef2ff;color:#243047}
+#quizAnswers button:hover{background:#dbeafe}
+#result{font-weight:bold;margin-top:15px}
+footer{text-align:center;padding:30px;color:#64748b}
+@media(max-width:550px){
+ .stats{grid-template-columns:1fr 1fr}
+ #quizAnswers{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <h1>🇰🇷 Korean Vocabulary</h1>
+ <p>Học từ vựng tiếng Hàn mỗi ngày</p>
+</header>
+
+<div class="container">
+
+ <div class="stats">
+  <div class="stat">
+   <strong id="total">0</strong>
+   Tổng từ vựng
+  </div>
+  <div class="stat">
+   <strong id="learned">0</strong>
+   Từ yêu thích
+  </div>
+  <div class="stat">
+   <strong id="count">0</strong>
+   Kết quả tìm kiếm
+  </div>
+ </div>
+
+ <div class="toolbar">
+  <input id="search" placeholder="Tìm tiếng Hàn hoặc tiếng Việt...">
+  <select id="level">
+   <option value="all">Tất cả cấp độ</option>
+   <option value="Sơ cấp">Sơ cấp</option>
+   <option value="Trung cấp">Trung cấp</option>
+  </select>
+ </div>
+
+ <div class="categories">
+  <button class="active" data-cat="all">Tất cả</button>
+  <button data-cat="Danh từ">Danh từ</button>
+  <button data-cat="Động từ">Động từ</button>
+  <button data-cat="Tính từ">Tính từ</button>
+  <button data-cat="Giao tiếp">Giao tiếp</button>
+  <button data-cat="favorite">Yêu thích ♥</button>
+ </div>
+
+ <h2 class="section-title">📚 Danh sách từ vựng</h2>
+ <div id="words"></div>
+
+ <section id="quiz">
+  <h2>🧠 Kiểm tra từ vựng</h2>
+  <p>Chọn nghĩa tiếng Việt chính xác của từ tiếng Hàn.</p>
+  <button onclick="newQuestion()">Bắt đầu kiểm tra</button>
+  <div id="quizQuestion"></div>
+  <div id="quizAnswers"></div>
+  <div id="result"></div>
+  <p>Điểm: <strong id="score">0</strong></p>
+ </section>
+
+</div>
+
+<footer>
+ Korean Vocabulary © 2026 | Learn Korean Every Day
+</footer>
+
+<script>
+const vocabulary = [
+ {ko:"학교",vi:"Trường học",pron:"hak-kyo",type:"Danh từ",level:"Sơ cấp",ex:"학교에 갑니다."},
+ {ko:"학생",vi:"Học sinh, sinh viên",pron:"hak-saeng",type:"Danh từ",level:"Sơ cấp",ex:"저는 학생입니다."},
+ {ko:"선생님",vi:"Giáo viên",pron:"seon-saeng-nim",type:"Danh từ",level:"Sơ cấp",ex:"선생님을 만납니다."},
+ {ko:"친구",vi:"Bạn bè",pron:"chin-gu",type:"Danh từ",level:"Sơ cấp",ex:"친구와 이야기합니다."},
+ {ko:"가족",vi:"Gia đình",pron:"ga-jok",type:"Danh từ",level:"Sơ cấp",ex:"우리 가족은 네 명입니다."},
+ {ko:"음식",vi:"Thức ăn",pron:"eum-sik",type:"Danh từ",level:"Sơ cấp",ex:"한국 음식을 좋아합니다."},
+ {ko:"물",vi:"Nước",pron:"mul",type:"Danh từ",level:"Sơ cấp",ex:"물을 마십니다."},
+ {ko:"책",vi:"Sách",pron:"chaek",type:"Danh từ",level:"Sơ cấp",ex:"책을 읽습니다."},
+ {ko:"공부하다",vi:"Học tập",pron:"gong-bu-ha-da",type:"Động từ",level:"Sơ cấp",ex:"한국어를 공부합니다."},
+ {ko:"먹다",vi:"Ăn",pron:"meok-da",type:"Động từ",level:"Sơ cấp",ex:"밥을 먹습니다."},
+ {ko:"마시다",vi:"Uống",pron:"ma-si-da",type:"Động từ",level:"Sơ cấp",ex:"커피를 마십니다."},
+ {ko:"가다",vi:"Đi",pron:"ga-da",type:"Động từ",level:"Sơ cấp",ex:"학교에 갑니다."},
+ {ko:"오다",vi:"Đến",pron:"o-da",type:"Động từ",level:"Sơ cấp",ex:"친구가 옵니다."},
+ {ko:"읽다",vi:"Đọc",pron:"ik-da",type:"Động từ",level:"Sơ cấp",ex:"책을 읽습니다."},
+ {ko:"좋다",vi:"Tốt",pron:"jo-ta",type:"Tính từ",level:"Sơ cấp",ex:"날씨가 좋습니다."},
+ {ko:"예쁘다",vi:"Đẹp, xinh",pron:"ye-ppeu-da",type:"Tính từ",level:"Sơ cấp",ex:"꽃이 예쁩니다."},
+ {ko:"크다",vi:"To, lớn",pron:"keu-da",type:"Tính từ",level:"Sơ cấp",ex:"집이 큽니다."},
+ {ko:"작다",vi:"Nhỏ",pron:"jak-da",type:"Tính từ",level:"Sơ cấp",ex:"방이 작습니다."},
+ {ko:"안녕하세요",vi:"Xin chào",pron:"an-nyeong-ha-se-yo",type:"Giao tiếp",level:"Sơ cấp",ex:"안녕하세요?"},
+ {ko:"감사합니다",vi:"Cảm ơn",pron:"gam-sa-ham-ni-da",type:"Giao tiếp",level:"Sơ cấp",ex:"도와주셔서 감사합니다."},
+ {ko:"괜찮아요",vi:"Không sao",pron:"gwaen-cha-na-yo",type:"Giao tiếp",level:"Sơ cấp",ex:"괜찮아요."},
+ {ko:"죄송합니다",vi:"Xin lỗi",pron:"joe-song-ham-ni-da",type:"Giao tiếp",level:"Sơ cấp",ex:"늦어서 죄송합니다."},
+ {ko:"경험",vi:"Kinh nghiệm",pron:"gyeong-heom",type:"Danh từ",level:"Trung cấp",ex:"좋은 경험입니다."},
+ {ko:"발전하다",vi:"Phát triển",pron:"bal-jeon-ha-da",type:"Động từ",level:"Trung cấp",ex:"한국은 발전하고 있습니다."}
+];
+
+let favorites=JSON.parse(localStorage.getItem("favorites")||"[]");
+let category="all",score=0,current=null;
+
+const $=id=>document.getElementById(id);
+
+function render(){
+ const q=$("search").value.trim().toLowerCase();
+ const level=$("level").value;
+ const filtered=vocabulary.filter(w=>{
+  const match=(w.ko+w.vi+w.pron).toLowerCase().includes(q);
+  const cat=category==="all"||w.type===category||
+   (category==="favorite"&&favorites.includes(w.ko));
+  return match&&cat&&(level==="all"||w.level===level);
+ });
+ $("total").textContent=vocabulary.length;
+ $("learned").textContent=favorites.length;
+ $("count").textContent=filtered.length;
+
+ $("words").innerHTML=filtered.map(w=>`
+  <div class="word-card">
+   <div class="korean">${w.ko}</div>
+   <div class="pronunciation">${w.pron}</div>
+   <div class="meaning">${w.vi}</div>
+   <small>${w.type} • ${w.level}</small>
+   <div class="example">${w.ex}</div>
+   <div class="actions">
+    <button onclick="speak('${w.ko}')">🔊 Nghe</button>
+    <button class="secondary favorite"
+     onclick="toggleFavorite('${w.ko}')">
+     ${favorites.includes(w.ko)?"♥ Đã lưu":"♡ Yêu thích"}
+    </button>
+   </div>
+  </div>
+ `).join("")||"<p>Không tìm thấy từ vựng.</p>";
+}
+
+function speak(word){
+ const utterance=new SpeechSynthesisUtterance(word);
+ utterance.lang="ko-KR";
+ speechSynthesis.speak(utterance);
+}
+
+function toggleFavorite(word){
+ favorites=favorites.includes(word)
+  ?favorites.filter(x=>x!==word):[...favorites,word];
+ localStorage.setItem("favorites",JSON.stringify(favorites));
+ render();
+}
+
+$("search").addEventListener("input",render);
+$("level").addEventListener("change",render);
+
+document.querySelectorAll(".categories button").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll(".categories button")
+   .forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  category=btn.dataset.cat;
+  render();
+ };
+});
+
+function newQuestion(){
+ const pool=vocabulary;
+ current=pool[Math.floor(Math.random()*pool.length)];
+ const wrong=pool.filter(w=>w.ko!==current.ko)
+  .sort(()=>Math.random()-.5).slice(0,3);
+ const answers=[current,...wrong].sort(()=>Math.random()-.5);
+
+ $("quizQuestion").textContent=current.ko;
+ $("quizAnswers").innerHTML=answers.map(w=>
+  `<button onclick="answer('${w.ko}')">${w.vi}</button>`
+ ).join("");
+ $("result").textContent="";
+}
+
+function answer(word){
+ if(!current)return;
+ if(word===current.ko){
+  score++;
+  $("result").textContent="✅ Chính xác!";
+ }else{
+  $("result").textContent="❌ Đáp án: "+current.vi;
+ }
+ $("score").textContent=score;
+ current=null;
+ setTimeout(newQuestion,1200);
+}
+
+render();
+</script>
+</body>
+</html>
